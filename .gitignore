@@ -1,0 +1,13 @@
+node_modules/
+lab-report-platform-deploy/node_modules/
+
+.env
+.env.*
+!.env.example
+
+lab-report-platform-data/
+lab-report-platform-deploy/data/*.json
+
+*.log
+.DS_Store
+.git/

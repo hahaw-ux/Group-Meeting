@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>课题组汇报平台</title>
+    <link rel="stylesheet" href="./styles.css?v=20260616-delete-fix-1" />
+  </head>
+  <body>
+    <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+    <div class="page-shell">
+      <header class="topbar" aria-label="站点导航">
+        <button class="brand" type="button" data-action="home">
+          <span class="brand-mark">研</span>
+          <span>
+            <strong>课题组汇报平台</strong>
+            <small>任务 · 进度 · 反馈</small>
+          </span>
+        </button>
+        <nav class="topbar-actions" aria-label="当前用户操作">
+          <span class="session-chip" id="sessionChip">未登录</span>
+          <button class="ghost-button topbar-password-button hidden" id="changePasswordButton" type="button">修改密码</button>
+          <button class="icon-button hidden" id="logoutButton" type="button" title="退出登录" aria-label="退出登录">
+            <span aria-hidden="true">↪</span>
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <section class="auth-view" id="authView" aria-label="登录与注册">
+          <div class="login-special-entry" aria-label="特殊登录入口">
+            <button class="special-login-button" type="button" data-login-group-entry="special" title="特殊账号入口" aria-label="特殊账号入口">
+              <span aria-hidden="true">⌘</span>
+            </button>
+          </div>
+          <div class="auth-copy">
+            <p class="eyebrow">Research Progress Space</p>
+            <h1>
+              <span class="title-line">课题组汇报平台</span>
+            </h1>
+            <div class="preview-strip" aria-label="系统概览">
+              <div>
+                <span id="metricTasks">0</span>
+                <small>进行中任务</small>
+              </div>
+              <div>
+                <span id="metricReports">0</span>
+                <small>进度提交</small>
+              </div>
+              <div>
+                <span id="metricMembers">0</span>
+                <small>成员账号</small>
+              </div>
+            </div>
+
+            <section class="start-overview glass-panel" aria-label="当前任务进度">
+              <header class="start-overview-head">
+                <div>
+                  <p class="eyebrow">Current Progress</p>
+                  <h3>当前进度</h3>
+                </div>
+                <div class="start-summary">
+                  <span>
+                    <strong id="startAverageProgress">0%</strong>
+                    <small>平均进度</small>
+                  </span>
+                  <span>
+                    <strong id="startNeedsGuidance">0</strong>
+                    <small>需处理</small>
+                  </span>
+                </div>
+              </header>
+              <div class="start-overview-grid">
+                <div>
+                  <div class="start-list-title">
+                    <strong>课题组进度</strong>
+                    <small id="startTaskCount">0 组 · 0 项</small>
+                  </div>
+                  <div class="start-group-list" id="startTaskList"></div>
+                  <div class="hidden" id="startProcessList"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="auth-panel glass-panel">
+            <div class="segmented-control" role="tablist" aria-label="登录或注册">
+              <button class="segment active" id="loginTab" type="button" role="tab" aria-selected="true">登录</button>
+              <button class="segment" id="groupRequestTab" type="button" role="tab" aria-selected="false">申请课题组</button>
+              <button class="segment" id="accountRequestTab" type="button" role="tab" aria-selected="false">申请账号</button>
+            </div>
+
+            <form class="auth-form" id="loginForm" autocomplete="off">
+              <div class="field-row">
+                <label>
+                  <span>选择课题组</span>
+                  <select id="loginGroup"></select>
+                </label>
+                <label>
+                  <span>选择账号</span>
+                  <select id="loginUser" required></select>
+                </label>
+              </div>
+              <label>
+                <span>密码</span>
+                <input id="loginPassword" type="password" placeholder="请输入密码" required autocomplete="current-password" />
+              </label>
+              <button class="primary-button" type="submit">
+                <span aria-hidden="true">→</span>
+                进入工作台
+              </button>
+            </form>
+
+            <form class="auth-form hidden" id="groupRequestForm" autocomplete="off">
+              <div class="field-row">
+                <label>
+                  <span>课题组名称</span>
+                  <input id="groupRequestName" type="text" placeholder="例如：示例课题组" required />
+                </label>
+                <label>
+                  <span>负责人姓名</span>
+                  <input id="groupRequestApplicant" type="text" placeholder="例如：白老师" required />
+                </label>
+              </div>
+              <div class="field-row">
+                <label>
+                  <span>管理员账号</span>
+                  <input id="groupRequestUsername" type="text" placeholder="用于审核通过后登录" required />
+                </label>
+                <label>
+                  <span>管理员密码</span>
+                  <input id="groupRequestPassword" type="password" placeholder="至少 10 位，包含字母和数字" required minlength="10" autocomplete="new-password" />
+                </label>
+              </div>
+              <label>
+                <span>申请说明</span>
+                <textarea id="groupRequestNote" rows="3" placeholder="非必须填写"></textarea>
+              </label>
+              <button class="primary-button" type="submit">
+                <span aria-hidden="true">↑</span>
+                提交课题组申请
+              </button>
+            </form>
+
+            <form class="auth-form hidden" id="accountRequestForm" autocomplete="off">
+              <label>
+                <span>所属课题组</span>
+                <select id="accountRequestGroup"></select>
+              </label>
+              <div class="field-row">
+                <label>
+                  <span>姓名</span>
+                  <input id="accountRequestName" type="text" placeholder="例如：李同学" required />
+                </label>
+                <label>
+                  <span>申请身份</span>
+                  <select id="accountRequestRole">
+                    <option value="student">学员</option>
+                    <option value="admin">管理员</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-row">
+                <label>
+                  <span>登录账号</span>
+                  <input id="accountRequestUsername" type="text" placeholder="审核通过后使用" required />
+                </label>
+                <label>
+                  <span>登录密码</span>
+                  <input id="accountRequestPassword" type="password" placeholder="至少 10 位，包含字母和数字" required minlength="10" autocomplete="new-password" />
+                </label>
+              </div>
+              <label>
+                <span>研究方向</span>
+                <input id="accountRequestTopic" type="text" placeholder="非必须填写" />
+              </label>
+              <label>
+                <span>申请说明</span>
+                <textarea id="accountRequestNote" rows="3" placeholder="非必须填写"></textarea>
+              </label>
+              <button class="primary-button" type="submit">
+                <span aria-hidden="true">↑</span>
+                提交账号申请
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section class="workspace hidden" id="workspace" aria-label="工作台">
+          <div class="workspace-hero">
+            <div>
+              <p class="eyebrow" id="roleEyebrow">Workspace</p>
+              <h2 id="workspaceTitle">欢迎回来</h2>
+              <p id="workspaceSubtitle">今天也把研究往前推进一点。</p>
+            </div>
+            <div class="avatar-card glass-panel">
+              <span id="currentAvatar">研</span>
+              <div>
+                <strong id="currentName">成员</strong>
+                <small id="currentTopic">课题组成员</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <aside class="side-panel glass-panel">
+              <h3>状态概览</h3>
+              <div class="stat-list" id="statList"></div>
+              <div class="timeline-mini" id="timelineMini"></div>
+            </aside>
+
+            <section class="super-admin-panel hidden" id="superAdminPanel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Site Console</p>
+                  <h3>网站超级管理员</h3>
+                </div>
+              </div>
+
+              <form class="task-form glass-panel" id="groupForm" autocomplete="off">
+                <div class="field-row">
+                  <label>
+                    <span>课题组名称</span>
+                    <input id="groupName" type="text" placeholder="例如：示例课题组" required />
+                  </label>
+                  <label>
+                    <span>备注</span>
+                    <input id="groupDescription" type="text" placeholder="非必须填写" />
+                  </label>
+                </div>
+                <button class="primary-button" type="submit">
+                  <span aria-hidden="true">＋</span>
+                  创建课题组
+                </button>
+              </form>
+
+              <form class="task-form glass-panel" id="siteUserForm" autocomplete="off">
+                <div class="field-row">
+                  <label>
+                    <span>课题组</span>
+                    <select id="siteUserGroup"></select>
+                  </label>
+                  <label>
+                    <span>身份</span>
+                    <select id="siteUserRole">
+                      <option value="student">学员</option>
+                      <option value="admin">课题组管理员</option>
+                      <option value="superadmin">网站超级管理员</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label>
+                    <span>姓名</span>
+                    <input id="siteUserName" type="text" placeholder="例如：李同学" required />
+                  </label>
+                  <label>
+                    <span>研究方向</span>
+                    <input id="siteUserTopic" type="text" placeholder="非必须填写" />
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label>
+                    <span>登录账号</span>
+                    <input id="siteUsername" type="text" placeholder="唯一账号" required />
+                  </label>
+                  <label>
+                    <span>登录密码</span>
+                    <input id="sitePassword" type="password" placeholder="至少 10 位，包含字母和数字" required minlength="10" autocomplete="new-password" />
+                  </label>
+                </div>
+                <button class="primary-button" type="submit">
+                  <span aria-hidden="true">＋</span>
+                  直接加入账号
+                </button>
+              </form>
+
+              <details class="admin-section" open>
+                <summary>
+                  <span>
+                    <small>Approvals</small>
+                    待审核申请
+                  </span>
+                  <strong id="pendingSummaryCount">0</strong>
+                </summary>
+                <div class="member-list" id="groupRequestList"></div>
+                <div class="member-list" id="accountRequestList"></div>
+              </details>
+
+              <details class="admin-section">
+                <summary>
+                  <span>
+                    <small>Groups</small>
+                    课题组管理
+                  </span>
+                  <strong id="groupSummaryCount">0</strong>
+                </summary>
+                <div class="member-list" id="groupList"></div>
+              </details>
+
+              <details class="admin-section">
+                <summary>
+                  <span>
+                    <small>Accounts</small>
+                    全站账号
+                  </span>
+                  <strong id="siteUserSummaryCount">0</strong>
+                </summary>
+                <div class="member-list" id="siteUserList"></div>
+              </details>
+            </section>
+
+            <section class="admin-panel hidden" id="adminPanel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Admin Console</p>
+                  <h3>任务分配</h3>
+                </div>
+              </div>
+              <form class="task-form glass-panel" id="taskForm" autocomplete="off">
+                <div class="field-row">
+                  <label>
+                    <span>学员</span>
+                    <select id="taskAssignee"></select>
+                  </label>
+                  <label>
+                    <span>截止日期</span>
+                    <input id="taskDue" type="date" required />
+                  </label>
+                </div>
+                <label>
+                  <span>任务标题</span>
+                  <input id="taskTitle" type="text" placeholder="例如：完成 WGBS 数据质控报告" required />
+                </label>
+                <div class="field-row">
+                  <label>
+                    <span>优先级</span>
+                    <select id="taskPriority">
+                      <option value="high">高</option>
+                      <option value="medium" selected>中</option>
+                      <option value="low">低</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>初始状态</span>
+                    <select id="taskStatus">
+                      <option value="todo">待开始</option>
+                      <option value="doing" selected>进行中</option>
+                      <option value="blocked">遇到阻塞</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  <span>任务说明</span>
+                  <textarea id="taskDescription" rows="3" placeholder="写下目标、数据路径、交付物或注意事项"></textarea>
+                </label>
+                <button class="primary-button" type="submit">
+                  <span aria-hidden="true">＋</span>
+                  分配任务
+                </button>
+              </form>
+
+              <div class="panel-heading compact">
+                <div>
+                  <p class="eyebrow">Progress Overview</p>
+                  <h3>全员任务进度</h3>
+                </div>
+              </div>
+              <div class="team-progress-list" id="teamProgressList"></div>
+
+              <details class="admin-section">
+                <summary>
+                  <span>
+                    <small>Approvals</small>
+                    账号申请
+                  </span>
+                  <strong id="adminAccountRequestSummaryCount">0</strong>
+                </summary>
+                <div class="member-list" id="adminAccountRequestList"></div>
+              </details>
+
+              <details class="admin-section">
+                <summary>
+                  <span>
+                    <small>Members</small>
+                    账号管理
+                  </span>
+                  <strong id="memberSummaryCount">0</strong>
+                </summary>
+                <div class="member-list" id="memberList"></div>
+              </details>
+
+              <details class="admin-section">
+                <summary>
+                  <span>
+                    <small>Submissions</small>
+                    最新提交
+                  </span>
+                  <strong id="submissionSummaryCount">0</strong>
+                </summary>
+                <div class="section-toolbar">
+                  <select class="filter-select" id="adminFilter" aria-label="筛选学员提交"></select>
+                </div>
+                <div class="submission-list" id="adminSubmissions"></div>
+                <div class="pagination" id="submissionPagination"></div>
+              </details>
+
+              <details class="admin-section">
+                <summary>
+                  <span>
+                    <small>Data Repository</small>
+                    数据仓库
+                  </span>
+                  <strong id="repositorySummaryCount">0</strong>
+                </summary>
+                <div class="drive-sync-card glass-panel">
+                  <div class="drive-sync-head">
+                    <div>
+                      <p class="eyebrow">Google Drive</p>
+                      <h4>自动归档</h4>
+                    </div>
+                    <label class="sync-toggle">
+                      <input id="driveSyncEnabled" type="checkbox" />
+                      <span>每 3 天</span>
+                    </label>
+                  </div>
+                  <div class="drive-sync-grid">
+                    <label>
+                      <span>网盘文件夹</span>
+                      <input id="driveFolderName" type="text" placeholder="课题组数据仓库" />
+                    </label>
+                    <div class="drive-sync-status">
+                      <span>
+                        <strong id="driveSyncFileCount">0</strong>
+                        <small>文件</small>
+                      </span>
+                      <span>
+                        <strong id="driveLastSync">未同步</strong>
+                        <small>上次</small>
+                      </span>
+                      <span>
+                        <strong id="driveNextSync">未开启</strong>
+                        <small>下次</small>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="drive-sync-actions">
+                    <span class="pill" id="driveAuthStatus">未连接网盘</span>
+                    <button class="ghost-button" id="driveConnect" type="button">连接 Google Drive</button>
+                    <button class="ghost-button hidden" id="driveDisconnect" type="button">断开连接</button>
+                    <span class="pill" id="driveSyncStatus">归档计划</span>
+                    <button class="ghost-button" id="driveSyncNow" type="button">立即同步</button>
+                    <button class="ghost-button" id="driveDownloadManifest" type="button">下载 .md</button>
+                  </div>
+                  <p class="drive-auth-hint" id="driveAuthHint">管理员登录后，可在这里连接 Google Drive。</p>
+                  <div class="drive-sync-history" id="driveSyncHistory"></div>
+                </div>
+                <div class="repo-filters glass-panel">
+                  <label>
+                    <span>任务</span>
+                    <select id="repoTaskFilter"></select>
+                  </label>
+                  <label>
+                    <span>类型</span>
+                    <select id="repoTypeFilter"></select>
+                  </label>
+                  <label>
+                    <span>日期</span>
+                    <select id="repoDateFilter"></select>
+                  </label>
+                  <label>
+                    <span>标签</span>
+                    <select id="repoTagFilter"></select>
+                  </label>
+                </div>
+                <div class="repository-list" id="dataRepository"></div>
+              </details>
+            </section>
+
+            <section class="student-panel hidden" id="studentPanel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Student Desk</p>
+                  <h3>我的任务</h3>
+                </div>
+                <div class="segmented-control small" id="studentFilters" aria-label="任务筛选">
+                  <button class="segment active" type="button" data-filter="all">全部</button>
+                  <button class="segment" type="button" data-filter="doing">进行中</button>
+                  <button class="segment" type="button" data-filter="blocked">阻塞</button>
+                  <button class="segment" type="button" data-filter="done">完成</button>
+                </div>
+              </div>
+              <div class="task-board" id="studentTasks"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="reportDialog" class="report-dialog">
+      <form method="dialog" class="glass-panel report-form" id="reportForm" autocomplete="off">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Progress Update</p>
+            <h3 id="reportTaskTitle">提交进度</h3>
+          </div>
+          <button class="icon-button" id="closeReportDialog" type="button" title="关闭" aria-label="关闭">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <label>
+          <span>当前状态</span>
+          <select id="reportStatus">
+            <option value="doing">进行中</option>
+            <option value="blocked">遇到阻塞</option>
+            <option value="review">等待老师反馈</option>
+            <option value="done">已完成</option>
+          </select>
+        </label>
+        <label>
+          <span>进度</span>
+          <input id="reportProgress" type="range" min="0" max="100" step="5" />
+          <output id="reportProgressOutput">0%</output>
+        </label>
+        <label>
+          <span>阶段说明</span>
+          <textarea id="reportNote" rows="4" placeholder="写下完成内容、发现的问题、下一步计划" required></textarea>
+        </label>
+        <label>
+          <span>材料链接</span>
+          <input id="reportLink" type="url" placeholder="https://..." />
+        </label>
+        <label>
+          <span>图片或文档</span>
+          <input
+            id="reportFiles"
+            type="file"
+            multiple
+            accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.tsv,.zip,.tar,.gz,.log,.out,.err,.sh,.bash,.py,.r,.js,.ts,.pl,.sbatch,.slurm"
+          />
+          <small class="field-hint">支持一次多选，也可以分几次添加；单文件最多 20 MB，总计不限制。</small>
+        </label>
+        <div class="attachment-list compact" id="reportAttachmentList"></div>
+        <button class="primary-button" value="default" type="submit">
+          <span aria-hidden="true">↑</span>
+          提交给管理员
+        </button>
+      </form>
+    </dialog>
+
+    <dialog id="taskWorkspaceDialog" class="task-workspace-dialog">
+      <button class="icon-button floating-close" id="closeTaskWorkspace" type="button" title="关闭" aria-label="关闭">
+        <span aria-hidden="true">×</span>
+      </button>
+      <section class="glass-panel task-workspace">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow" id="taskWorkspaceEyebrow">Task Space</p>
+            <h3 id="taskWorkspaceTitle">任务工作空间</h3>
+          </div>
+        </div>
+
+        <div class="workspace-meta" id="taskWorkspaceMeta"></div>
+        <div class="workspace-history" id="taskWorkspaceHistory"></div>
+
+        <form class="workspace-reply-form" id="taskWorkspaceForm" autocomplete="off">
+          <label>
+            <span id="taskWorkspaceReplyLabel">交流记录</span>
+            <textarea id="taskWorkspaceMessage" rows="4" placeholder="围绕这个任务继续沟通" required></textarea>
+          </label>
+          <label class="check-row hidden" id="taskWorkspaceResolveRow">
+            <input id="taskWorkspaceResolve" type="checkbox" />
+            <span>作为解决提示同步给学生</span>
+          </label>
+          <button class="primary-button no-press-scale" id="taskWorkspaceSubmit" type="submit">发送</button>
+        </form>
+      </section>
+    </dialog>
+
+    <dialog id="passwordDialog" class="report-dialog">
+      <form class="report-form glass-panel" id="passwordForm" autocomplete="off">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Password</p>
+            <h3 id="passwordDialogTitle">修改密码</h3>
+          </div>
+          <button class="icon-button" id="closePasswordDialog" type="button" title="关闭" aria-label="关闭">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <p class="field-hint" id="passwordDialogHint">密码至少 10 位，并包含字母和数字。</p>
+        <label id="currentPasswordRow">
+          <span>原密码</span>
+          <input id="currentPasswordInput" type="password" autocomplete="current-password" />
+        </label>
+        <label>
+          <span>新密码</span>
+          <input id="newPasswordInput" type="password" required minlength="10" autocomplete="new-password" />
+        </label>
+        <label>
+          <span>确认新密码</span>
+          <input id="confirmPasswordInput" type="password" required minlength="10" autocomplete="new-password" />
+        </label>
+        <button class="primary-button" type="submit">保存密码</button>
+      </form>
+    </dialog>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">
+        <strong></strong>
+        <span></span>
+      </div>
+    </template>
+
+    <script src="./app.js?v=20260616-delete-fix-1"></script>
+  </body>
+</html>
